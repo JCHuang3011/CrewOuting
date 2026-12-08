@@ -45,8 +45,26 @@
     <a class="btn" href="https://maps.app.goo.gl/UaNFVWJNM9UnzoDQ9">🚗 用 Google 地圖導航到停車場</a>
   </div>
 
+  <div class="card" id="wx">
+    <b>🌦️ 天氣預報（淡水，12/12 早上）</b>
+    <table id="wxt" style="width:100%;border-collapse:collapse;margin-top:6px;font-size:.95rem">
+      <tr style="color:var(--muted)"><td>時間</td><td>天氣</td><td>氣溫</td><td>降雨機率</td><td>風</td></tr>
+      <tr><td>07:00</td><td>🌦️ 毛毛雨</td><td>21°C</td><td>98%</td><td>15 km/h</td></tr>
+      <tr><td>08:00</td><td>🌦️ 毛毛雨</td><td>21°C</td><td>98%</td><td>14 km/h</td></tr>
+      <tr><td>09:00</td><td>🌦️ 毛毛雨</td><td>21°C</td><td>98%</td><td>15 km/h</td></tr>
+      <tr><td>10:00</td><td>🌦️ 毛毛雨</td><td>21°C</td><td>97%</td><td>15 km/h</td></tr>
+      <tr><td>11:00</td><td>🌦️ 毛毛雨</td><td>22°C</td><td>96%</td><td>16 km/h</td></tr>
+    </table>
+    <div class="note" id="wxnote">12/8 查的預報：<b>很可能下毛毛雨</b>，不冷。打開網頁時會自動更新成最新預報。</div>
+    <ul>
+      <li>☔ 帶帽子或輕便雨衣；穿排汗衣，不要穿棉T</li>
+      <li>👟 橋面和木棧道濕滑，過橋下坡放慢</li>
+      <li>🧦 帶一雙乾的襪子和衣服，放車上跑完換</li>
+    </ul>
+  </div>
+
   <div id="map"></div>
-  <div class="note" style="margin-bottom:14px">路線＝上次（6/21）實際跑過的 GPS 軌跡。地圖可以放大、拖動。🟠 橘線＝路線，藍色數字＝公里數。</div>
+  <div class="note" style="margin-bottom:14px">路線＝上次（6/21）實際跑過的 GPS 軌跡。地圖可以放大、拖動。🟠 橘線＝路線，藍色圓圈＝每 1 公里。</div>
 
   <div class="card">
     <b>🗺️ 路線怎麼走（逆時針一圈）</b>
@@ -91,8 +109,15 @@ pin([25.18236,121.42249],'🅿️ 集合／起終點','#ff8a3d');
 pin([25.12648,121.45879],'關渡大橋（9 km）','#4fb3ff','left');
 pin([25.16102,121.42979],'八里休息點（15 km）','#3ddc84');
 pin([25.16936,121.41564],'淡江大橋（18 km）','#4fb3ff');
-const kms=[[5,25.1589,121.45583],[10,25.126,121.45282]];
-kms.forEach(([k,a,b])=>L.marker([a,b],{icon:L.divIcon({className:'',html:'<div style="background:#4fb3ff;color:#111;font-weight:700;border-radius:10px;padding:0 6px;font-size:12px">'+k+'</div>'})}).addTo(map));
+const kms=[[1, 25.17662, 121.42576], [2, 25.17367, 121.43486], [3, 25.16911, 121.44137], [4, 25.16494, 121.44907], [5, 25.1589, 121.45583], [6, 25.15208, 121.45898], [7, 25.14305, 121.45937], [8, 25.13424, 121.4588], [9, 25.12648, 121.45879], [10, 25.126, 121.45282], [11, 25.13408, 121.45195], [12, 25.14243, 121.44858], [13, 25.15, 121.44377], [14, 25.15636, 121.43796], [15, 25.1612, 121.43008], [16, 25.16359, 121.4217], [17, 25.16641, 121.41631], [18, 25.16936, 121.41564], [19, 25.17789, 121.41822]];
+kms.forEach(([k,a,b])=>L.marker([a,b],{icon:L.divIcon({className:'',iconSize:[22,22],iconAnchor:[11,11],html:'<div style="width:22px;height:22px;line-height:22px;text-align:center;background:#4fb3ff;color:#111;font-weight:700;border-radius:50%;border:2px solid #fff;font-size:11px">'+k+'</div>'})}).addTo(map));
+
+const WX={0:'☀️ 晴',1:'🌤️ 晴時多雲',2:'⛅ 多雲',3:'☁️ 陰',45:'🌫️ 霧',48:'🌫️ 霧',51:'🌦️ 毛毛雨',53:'🌦️ 毛毛雨',55:'🌧️ 毛毛雨',61:'🌧️ 小雨',63:'🌧️ 中雨',65:'🌧️ 大雨',80:'🌦️ 陣雨',81:'🌧️ 陣雨',82:'⛈️ 大陣雨',95:'⛈️ 雷雨'};
+fetch('https://api.open-meteo.com/v1/forecast?latitude=25.16&longitude=121.44&hourly=temperature_2m,precipitation_probability,wind_speed_10m,weather_code&timezone=Asia%2FTaipei&start_date=2026-12-12&end_date=2026-12-12')
+ .then(r=>r.json()).then(d=>{const h=d.hourly;let rows='<tr style="color:var(--muted)"><td>時間</td><td>天氣</td><td>氣溫</td><td>降雨機率</td><td>風</td></tr>';
+  h.time.forEach((t,i)=>{const hh=t.slice(11,16);if(hh>='07:00'&&hh<='11:00'){rows+=`<tr><td>${hh}</td><td>${WX[h.weather_code[i]]||'—'}</td><td>${Math.round(h.temperature_2m[i])}°C</td><td>${h.precipitation_probability[i]}%</td><td>${Math.round(h.wind_speed_10m[i])} km/h</td></tr>`;}});
+  document.getElementById('wxt').innerHTML=rows;
+  document.getElementById('wxnote').innerHTML='✅ 已自動更新成最新預報（'+new Date().toLocaleString('zh-TW',{hour12:false})+'）';}).catch(()=>{});
 </script>
 </body>
 </html>
